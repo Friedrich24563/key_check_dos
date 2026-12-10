@@ -3,16 +3,16 @@
 #include <conio.h>
 #include <graph.h>
 
-#define KEY_UP       72
-#define KEY_DOWN     80
-#define KEY_ENTER    13
-#define KEY_ESC      27
+#define KEY_UP        72
+#define KEY_DOWN      80
+#define KEY_ENTER     13
+#define KEY_ESC       27
 #define KEY_BACKSPACE 8
-#define KEY_SPACE    32
-#define KEY_DELETE   83
-#define KEY_F1       59
+#define KEY_SPACE     32
+#define KEY_DELETE    83
 
-int layout = 0; /* 0 = DE, 1 = US */
+/* 0 = US, 1 = DE */
+int layout = 0;
 
 void setColors(void)
 {
@@ -20,99 +20,261 @@ void setColors(void)
     _settextcolor(7);
 }
 
-void drawMenu(int choice)
+void clearLine(int row)
+{
+    _settextposition(row, 10);
+    _outtext("                                                            ");
+}
+
+void drawMainMenu(int choice)
 {
     setColors();
     _clearscreen(_GCLEARSCREEN);
 
-    _settextposition(5, 30);
+    _settextposition(4, 30);
     _outtext("KEYCHECK");
 
-    _settextposition(7, 25);
+    _settextposition(6, 25);
     _outtext("DOS KEYBOARD DIAGNOSTIC");
 
-    _settextposition(11, 25);
+    _settextposition(10, 25);
+
     if (choice == 1) {
         _setbkcolor(_GRAY);
         _settextcolor(1);
-    } else setColors();
+    } else {
+        setColors();
+    }
     _outtext(" KEYBOARD CHECK ");
 
     setColors();
-    _settextposition(13, 25);
+    _settextposition(12, 25);
+
     if (choice == 2) {
         _setbkcolor(_GRAY);
         _settextcolor(1);
-    } else setColors();
-    _outtext(" EXIT           ");
+    } else {
+        setColors();
+    }
+    _outtext(" EINSTELLUNGEN ");
+
+    setColors();
+    _settextposition(14, 25);
+
+    if (choice == 3) {
+        _setbkcolor(_GRAY);
+        _settextcolor(1);
+    } else {
+        setColors();
+    }
+    _outtext(" EXIT ");
 
     setColors();
     _settextposition(22, 20);
-    _outtext("Use UP/DOWN and ENTER");
+    _outtext("UP/DOWN = SELECT   ENTER = OK");
+}
+
+void drawSettings(int choice)
+{
+    setColors();
+    _clearscreen(_GCLEARSCREEN);
+
+    _settextposition(5, 28);
+    _outtext("EINSTELLUNGEN");
+
+    _settextposition(8, 25);
+    _outtext("TASTATURLAYOUT:");
+
+    _settextposition(11, 25);
+
+    if (choice == 1) {
+        _setbkcolor(_GRAY);
+        _settextcolor(1);
+    } else {
+        setColors();
+    }
+    if (layout == 0)
+        _outtext(" US - ENGLISH  [AKTIV]");
+    else
+        _outtext(" US - ENGLISH");
+
+    setColors();
+    _settextposition(13, 25);
+
+    if (choice == 2) {
+        _setbkcolor(_GRAY);
+        _settextcolor(1);
+    } else {
+        setColors();
+    }
+    if (layout == 1)
+        _outtext(" DE - DEUTSCH  [AKTIV]");
+    else
+        _outtext(" DE - DEUTSCH");
+
+    setColors();
+    _settextposition(16, 25);
+
+    if (choice == 3) {
+        _setbkcolor(_GRAY);
+        _settextcolor(1);
+    } else {
+        setColors();
+    }
+    _outtext(" ZURUECK ");
+
+    setColors();
+    _settextposition(22, 20);
+    _outtext("UP/DOWN = SELECT   ENTER = OK");
+}
+
+void settingsMenu(void)
+{
+    int choice;
+    int key;
+
+    choice = layout + 1;
+
+    while (1)
+    {
+        drawSettings(choice);
+        key = getch();
+
+        if (key == 0 || key == 224)
+        {
+            key = getch();
+
+            if (key == KEY_UP && choice > 1)
+                choice--;
+
+            if (key == KEY_DOWN && choice < 3)
+                choice++;
+        }
+        else if (key == KEY_ENTER)
+        {
+            if (choice == 1) {
+                layout = 0;
+                break;
+            }
+
+            if (choice == 2) {
+                layout = 1;
+                break;
+            }
+
+            if (choice == 3)
+                break;
+        }
+        else if (key == KEY_ESC)
+        {
+            break;
+        }
+    }
+}
+
+void showKey(char *name)
+{
+    clearLine(14);
+    _settextposition(14, 15);
+    _outtext("Taste: ");
+    _outtext(name);
+}
+
+void showCharacter(int key)
+{
+    char buffer[80];
+
+    clearLine(16);
+    _settextposition(16, 15);
+
+    sprintf(buffer, "Zeichen: <%c>   Code: %d", key, key);
+    _outtext(buffer);
 }
 
 void keyboardCheck(void)
 {
     int key;
-    int secondKey;
-    char buffer[40];
+    int scan;
+    char buffer[80];
+
+    setColors();
+    _clearscreen(_GCLEARSCREEN);
+
+    _settextposition(4, 27);
+    _outtext("KEYBOARD CHECK");
+
+    _settextposition(6, 25);
+
+    if (layout == 0)
+        _outtext("LAYOUT: US - ENGLISH");
+    else
+        _outtext("LAYOUT: DE - DEUTSCH");
+
+    _settextposition(9, 15);
+    _outtext("Press any key to test.");
+
+    _settextposition(11, 15);
+    _outtext("The pressed key will appear below.");
+
+    _settextposition(22, 15);
+    _outtext("ESC = EXIT");
 
     while (1)
     {
-        setColors();
-        _clearscreen(_GCLEARSCREEN);
-
-        _settextposition(4, 25);
-        _outtext("KEYBOARD CHECK");
-
-        _settextposition(6, 25);
-        _outtext(layout == 0 ? "LAYOUT: DE (GERMAN)" : "LAYOUT: US (ENGLISH)");
-
-        _settextposition(8, 15);
-        _outtext("F1 = CHANGE LAYOUT");
-
-        _settextposition(10, 15);
-        _outtext("Press any key to test.");
-
-        _settextposition(22, 15);
-        _outtext("ESC = EXIT");
-
         key = getch();
+
+        if (key == KEY_ESC)
+            break;
 
         if (key == 0 || key == 224)
         {
-            secondKey = getch();
+            scan = getch();
 
-            if (secondKey == KEY_F1)
+            if (scan == KEY_DELETE)
             {
-                layout = !layout;
-                continue;
+                showKey("DELETE");
+                clearLine(16);
             }
-
-            if (secondKey == KEY_DELETE)
-                sprintf(buffer, "Key: DELETE");
             else
-                sprintf(buffer, "Extended key: %d", secondKey);
+            {
+                sprintf(buffer, "EXTENDED KEY - SCAN CODE: %d", scan);
+                showKey(buffer);
+                clearLine(16);
+            }
+        }
+        else if (key == KEY_ENTER)
+        {
+            showKey("ENTER");
+            clearLine(16);
+        }
+        else if (key == KEY_SPACE)
+        {
+            showKey("SPACE");
+            clearLine(16);
+            _settextposition(16, 15);
+            _outtext("Zeichen: [SPACE]");
+        }
+        else if (key == KEY_BACKSPACE)
+        {
+            showKey("BACKSPACE");
+            clearLine(16);
+        }
+        else if (key == 127)
+        {
+            showKey("DELETE");
+            clearLine(16);
+        }
+        else if (key >= 33 && key <= 255)
+        {
+            showKey("ZEICHEN");
+            showCharacter(key);
         }
         else
         {
-            if (key == KEY_ESC)
-                break;
-
-            if (key == KEY_ENTER)
-                sprintf(buffer, "Key: ENTER");
-            else if (key == KEY_SPACE)
-                sprintf(buffer, "Key: SPACE");
-            else if (key == KEY_BACKSPACE)
-                sprintf(buffer, "Key: BACKSPACE");
-            else
-                sprintf(buffer, "Key code: %d", key);
+            sprintf(buffer, "CONTROL KEY - CODE: %d", key);
+            showKey(buffer);
+            clearLine(16);
         }
-
-        _settextposition(15, 15);
-        _outtext("                              ");
-        _settextposition(15, 15);
-        _outtext(buffer);
     }
 }
 
@@ -120,25 +282,34 @@ int main(void)
 {
     int choice = 1;
     int key;
-    int running = 1;
 
     _setvideomode(_TEXTC80);
 
-    while (running)
+    while (1)
     {
-        drawMenu(choice);
+        drawMainMenu(choice);
         key = getch();
 
         if (key == 0 || key == 224)
         {
             key = getch();
-            if (key == KEY_UP && choice > 1) choice--;
-            if (key == KEY_DOWN && choice < 2) choice++;
+
+            if (key == KEY_UP && choice > 1)
+                choice--;
+
+            if (key == KEY_DOWN && choice < 3)
+                choice++;
         }
         else if (key == KEY_ENTER)
         {
-            if (choice == 1) keyboardCheck();
-            else if (choice == 2) running = 0;
+            if (choice == 1)
+                keyboardCheck();
+
+            else if (choice == 2)
+                settingsMenu();
+
+            else if (choice == 3)
+                break;
         }
     }
 
