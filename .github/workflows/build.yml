@@ -1,0 +1,34 @@
+name: Build KEYCHECK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Install Open Watcom
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget xz-utils
+          wget https://github.com/open-watcom/open-watcom-v2/releases/download/Current-build/ow-snapshot.tar.xz
+          mkdir watcom
+          tar -xf ow-snapshot.tar.xz -C watcom
+
+      - name: Compile KEYCHECK
+        run: |
+          export WATCOM="$GITHUB_WORKSPACE/watcom"
+          export PATH="$WATCOM/binl64:$WATCOM/binw:$PATH"
+          export INCLUDE="$WATCOM/h"
+          wcl -q -bt=dos -l=dos -fe=KEYCHECK.EXE src/main.c
+
+      - name: Upload DOS executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: KEYCHECK-DOS
+          path: KEYCHECK.EXE
