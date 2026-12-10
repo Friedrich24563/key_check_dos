@@ -1,71 +1,70 @@
 
 #include <stdio.h>
 #include <conio.h>
+#include <graph.h>
 
 #define KEY_UP    72
 #define KEY_DOWN  80
 #define KEY_ENTER 13
 #define KEY_ESC   27
 
+void printAt(int row, int col, const char *text)
+{
+    _settextposition(row, col);
+    _outtext(text);
+}
+
+void setNormalColors(void)
+{
+    _setbkcolor(_BLUE);
+    _settextcolor(7);
+}
+
 void drawMenu(int choice)
 {
     int i;
 
-    clrscr();
-    textbackground(BLUE);
-    textcolor(WHITE);
-    clrscr();
+    setNormalColors();
+    _clearscreen(_GCLEARSCREEN);
 
-    gotoxy(30, 5);
-    printf("KEYCHECK");
-
-    gotoxy(25, 7);
-    printf("DOS KEYBOARD DIAGNOSTIC");
+    printAt(5, 30, "KEYCHECK");
+    printAt(7, 25, "DOS KEYBOARD DIAGNOSTIC");
 
     for (i = 1; i <= 2; i++)
     {
-        gotoxy(25, 11 + (i - 1) * 2);
-
         if (choice == i)
         {
-            textbackground(LIGHTGRAY);
-            textcolor(BLUE);
+            _setbkcolor(_GRAY);
+            _settextcolor(1);
         }
         else
         {
-            textbackground(BLUE);
-            textcolor(WHITE);
+            setNormalColors();
         }
 
-        if (i == 1) printf(" KEYBOARD CHECK ");
-        if (i == 2) printf(" EXIT           ");
+        if (i == 1)
+            printAt(11, 25, " KEYBOARD CHECK ");
+
+        if (i == 2)
+            printAt(13, 25, " EXIT           ");
     }
 
-    textbackground(BLUE);
-    textcolor(WHITE);
-
-    gotoxy(20, 22);
-    printf("Use UP/DOWN and ENTER");
+    setNormalColors();
+    printAt(22, 20, "Use UP/DOWN and ENTER");
 }
 
 void keyboardCheck(void)
 {
     int key;
     int secondKey;
+    char buffer[40];
 
-    clrscr();
-    textbackground(BLUE);
-    textcolor(WHITE);
-    clrscr();
+    setNormalColors();
+    _clearscreen(_GCLEARSCREEN);
 
-    gotoxy(25, 5);
-    printf("KEYBOARD CHECK");
-
-    gotoxy(15, 9);
-    printf("Press any key to test.");
-
-    gotoxy(15, 11);
-    printf("Press ESC to return.");
+    printAt(5, 25, "KEYBOARD CHECK");
+    printAt(9, 15, "Press any key to test.");
+    printAt(11, 15, "Press ESC to return.");
 
     while (1)
     {
@@ -75,20 +74,23 @@ void keyboardCheck(void)
         {
             secondKey = getch();
 
-            gotoxy(15, 15);
-            printf("Extended key: %d       ", secondKey);
+            sprintf(buffer, "Extended key: %d       ",
+                    secondKey);
+
+            printAt(15, 15, buffer);
         }
         else
         {
             if (key == KEY_ESC)
                 break;
 
-            gotoxy(15, 15);
-            printf("Key code: %d       ", key);
+            sprintf(buffer, "Key code: %d       ", key);
+            printAt(15, 15, buffer);
 
-            gotoxy(15, 17);
-            printf("Character: %c       ",
-                   key >= 32 && key <= 126 ? key : ' ');
+            sprintf(buffer, "Character: %c       ",
+                    key >= 32 && key <= 126 ? key : ' ');
+
+            printAt(17, 15, buffer);
         }
     }
 }
@@ -98,6 +100,8 @@ int main(void)
     int choice = 1;
     int key;
     int running = 1;
+
+    _setvideomode(_TEXTC80);
 
     while (running)
     {
@@ -130,6 +134,6 @@ int main(void)
         }
     }
 
-    clrscr();
+    _setvideomode(_DEFAULTMODE);
     return 0;
 }
