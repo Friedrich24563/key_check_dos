@@ -3,14 +3,20 @@
 #include <conio.h>
 #include <graph.h>
 
-#define KEY_UP        72
-#define KEY_DOWN      80
-#define KEY_ENTER     13
-#define KEY_ESC       27
-#define KEY_BACKSPACE 8
-#define KEY_TAB       9
-#define KEY_SPACE     32
-#define KEY_DELETE    83
+#define KEY_UP         72
+#define KEY_DOWN       80
+#define KEY_ENTER      13
+#define KEY_ESC        27
+#define KEY_BACKSPACE  8
+#define KEY_TAB        9
+#define KEY_SPACE      32
+#define KEY_DELETE     83
+#define KEY_F1         59
+
+/* 0 = US, 1 = GERMAN */
+int layout = 0;
+
+char lastKey[80] = "";
 
 void setColors(void)
 {
@@ -63,15 +69,150 @@ void drawMainMenu(int choice)
     _outtext("UP/DOWN = SELECT   ENTER = OK");
 }
 
+void drawKeyboardScreen(void)
+{
+    setColors();
+    _clearscreen(_GCLEARSCREEN);
+
+    _settextposition(4, 27);
+    _outtext("KEYBOARD CHECK");
+
+    _settextposition(8, 15);
+    _outtext("PRESS ANY KEY TO TEST.");
+
+    _settextposition(10, 15);
+    _outtext("THE PRESSED KEY WILL BE DISPLAYED BELOW.");
+
+    _settextposition(22, 15);
+    _outtext("ESC = EXIT");
+
+    _settextposition(22, 42);
+    _outtext("F1 = CHANGE LAYOUT");
+
+    if (lastKey[0] != '\0') {
+        _settextposition(15, 15);
+        _outtext(lastKey);
+    }
+}
+
 void showKey(const char *name, int code)
 {
-    char buffer[80];
-
-    sprintf(buffer, "%s %d", name, code);
+    sprintf(lastKey, "%s %d", name, code);
 
     clearLine(15);
     _settextposition(15, 15);
-    _outtext(buffer);
+    _outtext(lastKey);
+}
+
+void drawPopupLine(int row, const char *text, int selected)
+{
+    char line[35];
+    int i;
+
+    for (i = 0; i < 34; i++)
+        line[i] = ' ';
+
+    line[34] = '\0';
+
+    for (i = 0; text[i] != '\0' && i < 34; i++)
+        line[i] = text[i];
+
+    _settextposition(row, 24);
+    setColors();
+    _outtext("|");
+
+    _settextposition(row, 25);
+
+    if (selected) {
+        _setbkcolor(_GRAY);
+        _settextcolor(1);
+    } else {
+        setColors();
+    }
+
+    _outtext(line);
+
+    setColors();
+    _settextposition(row, 59);
+    _outtext("|");
+}
+
+void drawLayoutPopup(int choice)
+{
+    setColors();
+
+    _settextposition(8, 24);
+    _outtext("+----------------------------------+");
+
+    drawPopupLine(9, "     CHANGE KEYBOARD LAYOUT", 0);
+
+    drawPopupLine(10, "----------------------------------", 0);
+
+    if (choice == 1)
+        drawPopupLine(11, "> US LAYOUT", 1);
+    else
+        drawPopupLine(11, "  US LAYOUT", 0);
+
+    if (choice == 2)
+        drawPopupLine(12, "> GERMAN LAYOUT", 1);
+    else
+        drawPopupLine(12, "  GERMAN LAYOUT", 0);
+
+    drawPopupLine(13, "UP/DOWN: SELECT  ENTER: OK", 0);
+
+    _settextposition(14, 24);
+    setColors();
+    _outtext("+----------------------------------+");
+}
+
+int changeLayout(int currentLayout)
+{
+    int choice = currentLayout + 1;
+    int key;
+
+    while (1)
+    {
+        drawLayoutPopup(choice);
+
+        key = getch();
+
+        if (key == 0 || key == 224)
+        {
+            key = getch();
+
+            if (key == KEY_UP && choice > 1)
+                choice--;
+
+            if (key == KEY_DOWN && choice < 2)
+                choice++;
+        }
+        else if (key == KEY_ENTER)
+        {
+            return choice - 1;
+        }
+        else if (key == KEY_ESC)
+        {
+            return currentLayout;
+        }
+    }
+}
+
+int isGermanCharacter(int key)
+{
+    switch (key)
+    {
+        case 129: /* ü */
+        case 132: /* ä */
+        case 148: /* ö */
+        case 142: /* Ä */
+        case 153: /* Ö */
+        case 154: /* Ü */
+        case 225: /* ß */
+            return 1;
+
+        default:
+            return 0;
+    }
 }
 
 void showExtendedKey(int scan)
@@ -111,22 +252,10 @@ void keyboardCheck(void)
 {
     int key;
     int scan;
-    char name[20];
+    char name[2];
 
-    setColors();
-    _clearscreen(_GCLEARSCREEN);
-
-    _settextposition(4, 27);
-    _outtext("KEYBOARD CHECK");
-
-    _settextposition(8, 15);
-    _outtext("PRESS ANY KEY TO TEST.");
-
-    _settextposition(10, 15);
-    _outtext("THE PRESSED KEY WILL BE DISPLAYED BELOW.");
-
-    _settextposition(22, 15);
-    _outtext("ESC = EXIT");
+    lastKey[0] = '\0';
+    drawKeyboardScreen();
 
     while (1)
     {
@@ -138,15 +267,16 @@ void keyboardCheck(void)
         if (key == 0 || key == 224)
         {
             scan = getch();
-            showExtendedKey(scan);
-        }
-        else if (key == KEY_BACKSPACE)
-        {
-            showKey("BACKSPACE", key);
-        }
-        else if (key == KEY_TAB)
-        {
-            showKey("TAB", key);
+
+            if (scan == KEY_F1)
+            {
+                layout = changeLayout(layout);
+                drawKeyboardScreen();
+            }
+            else
+            {
+                showExtendedKey(scan);
+            }
         }
         else if (key == KEY_ENTER)
         {
@@ -156,21 +286,26 @@ void keyboardCheck(void)
         {
             showKey("SPACE", key);
         }
+        else if (key == KEY_BACKSPACE)
+        {
+            showKey("BACKSPACE", key);
+        }
+        else if (key == KEY_TAB)
+        {
+            showKey("TAB", key);
+        }
         else if (key >= 33 && key <= 126)
         {
             name[0] = (char)key;
             name[1] = '\0';
+
             showKey(name, key);
         }
-        else if (key >= 1 && key <= 26)
+        else if (layout == 1 && isGermanCharacter(key))
         {
-            name[0] = 'C';
-            name[1] = 'T';
-            name[2] = 'R';
-            name[3] = 'L';
-            name[4] = '+';
-            name[5] = (char)('A' + key - 1);
-            name[6] = '\0';
+            name[0] = (char)key;
+            name[1] = '\0';
+
             showKey(name, key);
         }
         else
