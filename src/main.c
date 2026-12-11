@@ -104,6 +104,38 @@ void showKey(const char *name, int code)
     _outtext(lastKey);
 }
 
+void showExtendedKey(int scan)
+{
+    switch (scan)
+    {
+        case 60: showKey("F2", scan); break;
+        case 61: showKey("F3", scan); break;
+        case 62: showKey("F4", scan); break;
+        case 63: showKey("F5", scan); break;
+        case 64: showKey("F6", scan); break;
+        case 65: showKey("F7", scan); break;
+        case 66: showKey("F8", scan); break;
+        case 67: showKey("F9", scan); break;
+        case 68: showKey("F10", scan); break;
+
+        case 71: showKey("HOME", scan); break;
+        case 72: showKey("UP", scan); break;
+        case 73: showKey("PAGE UP", scan); break;
+        case 75: showKey("LEFT", scan); break;
+        case 77: showKey("RIGHT", scan); break;
+        case 79: showKey("END", scan); break;
+        case 80: showKey("DOWN", scan); break;
+        case 81: showKey("PAGE DOWN", scan); break;
+        case 82: showKey("INSERT", scan); break;
+        case 83: showKey("DELETE", scan); break;
+
+        case 133: showKey("F11", scan); break;
+        case 134: showKey("F12", scan); break;
+
+        default: showKey("SCAN", scan); break;
+    }
+}
+
 void drawPopupLine(int row, const char *text, int selected)
 {
     char line[35];
@@ -117,8 +149,8 @@ void drawPopupLine(int row, const char *text, int selected)
     for (i = 0; text[i] != '\0' && i < 34; i++)
         line[i] = text[i];
 
-    _settextposition(row, 24);
     setColors();
+    _settextposition(row, 24);
     _outtext("|");
 
     _settextposition(row, 25);
@@ -148,19 +180,11 @@ void drawLayoutPopup(int choice)
 
     drawPopupLine(10, "----------------------------------", 0);
 
-    if (choice == 1)
-        drawPopupLine(11, "> US LAYOUT", 1);
-    else
-        drawPopupLine(11, "  US LAYOUT", 0);
+    drawPopupLine(11, "US LAYOUT", choice == 1);
 
-    if (choice == 2)
-        drawPopupLine(12, "> GERMAN LAYOUT", 1);
-    else
-        drawPopupLine(12, "  GERMAN LAYOUT", 0);
+    drawPopupLine(12, "GERMAN LAYOUT", choice == 2);
 
-    drawPopupLine(13, "UP/DOWN: SELECT  ENTER: OK", 0);
-
-    _settextposition(14, 24);
+    _settextposition(13, 24);
     setColors();
     _outtext("+----------------------------------+");
 }
@@ -201,50 +225,17 @@ int isGermanCharacter(int key)
 {
     switch (key)
     {
-        case 129: /* ü */
-        case 132: /* ä */
-        case 148: /* ö */
-        case 142: /* Ä */
-        case 153: /* Ö */
-        case 154: /* Ü */
-        case 225: /* ß */
+        case 129:
+        case 132:
+        case 148:
+        case 142:
+        case 153:
+        case 154:
+        case 225:
             return 1;
 
         default:
             return 0;
-    }
-}
-
-void showExtendedKey(int scan)
-{
-    switch (scan)
-    {
-        case 59: showKey("F1", scan); break;
-        case 60: showKey("F2", scan); break;
-        case 61: showKey("F3", scan); break;
-        case 62: showKey("F4", scan); break;
-        case 63: showKey("F5", scan); break;
-        case 64: showKey("F6", scan); break;
-        case 65: showKey("F7", scan); break;
-        case 66: showKey("F8", scan); break;
-        case 67: showKey("F9", scan); break;
-        case 68: showKey("F10", scan); break;
-
-        case 71: showKey("HOME", scan); break;
-        case 72: showKey("UP", scan); break;
-        case 73: showKey("PAGE UP", scan); break;
-        case 75: showKey("LEFT", scan); break;
-        case 77: showKey("RIGHT", scan); break;
-        case 79: showKey("END", scan); break;
-        case 80: showKey("DOWN", scan); break;
-        case 81: showKey("PAGE DOWN", scan); break;
-        case 82: showKey("INSERT", scan); break;
-        case 83: showKey("DELETE", scan); break;
-
-        case 133: showKey("F11", scan); break;
-        case 134: showKey("F12", scan); break;
-
-        default: showKey("SCAN", scan); break;
     }
 }
 
